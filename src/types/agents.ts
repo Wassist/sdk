@@ -102,6 +102,8 @@ export interface AgentMcpConfig {
 
 export type PaywallAction = 'none' | 'purchase_link' | 'terminal';
 
+export type ReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh';
+
 export interface AgentPaywallConfig {
   id: UUID;
   messageLimit: number | null;
@@ -145,6 +147,8 @@ export interface Agent {
   profilePicture: ImageInfo | null;
   icebreakers: string[];
   llmModel: string | null;
+  /** `null` means the model's default effort. */
+  reasoningEffort: ReasoningEffort | null;
 
   // Nested sub-resources (read-only on this view; managed via `update`).
   tools: AgentTool[];
@@ -202,6 +206,12 @@ export interface UpdateAgentInput {
   firstMessage?: string;
   icebreakers?: string[];
   llmModel?: string | null;
+  /**
+   * Not every model supports every level; unsupported values are rejected
+   * with a 400. Changing it requires a paid plan. `null` resets to the
+   * model's default.
+   */
+  reasoningEffort?: ReasoningEffort | null;
 
   tools?: AgentToolInput[];
   memoryKeys?: AgentMemoryKeyInput[];

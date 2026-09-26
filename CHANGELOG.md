@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `Agent.reasoningEffort` and `UpdateAgentInput.reasoningEffort` (`'none' | 'low' | 'medium' | 'high' | 'xhigh'`, or `null` for the model's default), plus the `ReasoningEffort` type.
+
 ## 0.3.0
 
 - **Breaking (apps)**: apps now read context through the regular API instead of the Context API. `resolveContext` is gone, and `WassistToolContext` carries `installationId`, `organizationId`, `agentId` and `sessionId` (no more conversation, contact or message ids).
