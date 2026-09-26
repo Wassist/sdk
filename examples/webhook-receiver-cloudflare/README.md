@@ -1,6 +1,6 @@
 # webhook-receiver-cloudflare
 
-A Cloudflare Worker that **verifies** incoming Wassist webhooks (using Web Crypto, no Node APIs) and **echoes** every inbound message back to the contact via `wassist.conversations.messages.send`.
+A Cloudflare Worker that **verifies** incoming Wassist webhooks (using Web Crypto, no Node APIs) and **echoes** every message routed to it back to the contact via `wassist.conversations.messages.send`.
 
 The whole Worker is one file: [`src/worker.ts`](src/worker.ts).
 
@@ -14,7 +14,7 @@ Cloudflare will fork the example repo, prompt you for `WASSIST_API_KEY` and `WAS
 https://wassist-webhook-receiver.<your-subdomain>.workers.dev
 ```
 
-as a webhook in the [Wassist dashboard](https://wassist.app/developers/webhooks).
+as a webhook in the [Wassist dashboard](https://wassist.app/settings/developers/webhooks) (keep the **Subscription message received** event ticked), then route a number, or your own sandbox chat, to it under **Numbers → your number → Routing → Webhook**. See [webhook routing](https://docs.wassist.app/quickstart/webhook-routing).
 
 ## What it does
 
@@ -24,14 +24,14 @@ sequenceDiagram
   participant CF as This Worker
   W->>CF: POST /<br/>(X-Wassist-Signature)
   CF->>CF: Wassist.webhooks.constructEventAsync<br/>(Web Crypto)
-  alt event.event === "message.received"
+  alt event.event === "subscription.message.received"
     CF->>W: POST /conversations/{id}/messages/<br/>(text: "You said: ...")
   end
   CF-->>W: 200 ok
 ```
 
-- `message.received` is echoed back to the contact.
-- `subscription.activated` / `subscription.revoked` / `test.ping` are logged via `console.log`.
+- `subscription.message.received` is echoed back to the contact. It only fires for conversations routed to this webhook, so the Worker never talks over an agent.
+- Every other event (`message.received`, `subscription.activated`, `test.ping`, …) is logged via `console.log`.
 - Signature failures return `400`. Replay window: 300s (the SDK default).
 
 ## Run locally
@@ -50,7 +50,7 @@ npx untun tunnel http://localhost:8787
 # or use Cloudflare Tunnel, ngrok, etc.
 ```
 
-Register the resulting URL with the Wassist dashboard.
+Register the resulting URL with the Wassist dashboard, and route your sandbox chat to it.
 
 ## Deploy from the CLI
 

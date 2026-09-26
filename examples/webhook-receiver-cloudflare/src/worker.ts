@@ -2,7 +2,7 @@
  * Wassist webhook receiver — Cloudflare Worker.
  *
  * Uses constructEventAsync (Web Crypto) so it works on edge runtimes.
- * Echoes inbound messages back via wassist.conversations.messages.send.
+ * Replies to messages routed to this webhook via wassist.conversations.messages.send.
  */
 
 import { Wassist } from '@wassist/sdk';
@@ -17,17 +17,24 @@ export default {
     const raw = await request.text();
     const signature = request.headers.get('x-wassist-signature');
 
-    const event = await Wassist.webhooks.constructEventAsync(raw, signature, env.WASSIST_WEBHOOK_SECRET);
+    let event;
+    try {
+      event = await Wassist.webhooks.constructEventAsync(raw, signature, env.WASSIST_WEBHOOK_SECRET);
+    } catch {
+      return new Response('bad signature', { status: 400 });
+    }
 
     switch (event.event) {
-      case 'message.received': {
-        const wassist = new Wassist({ apiKey: env.WASSIST_API_KEY, baseUrl: 'http://localhost:8050' });
+      // Only fires for conversations routed to this webhook, so the reply never
+      // races an agent. `message.received` also fires for agent-routed chats.
+      case 'subscription.message.received': {
+        const wassist = new Wassist({ apiKey: env.WASSIST_API_KEY });
 
         await wassist.conversations.read(event.conversationId);
 
         await wassist.conversations.messages.send(event.conversationId, {
           type: 'text',
-          text: { body: `You said: ${event.message.body}` },
+          text: { body: `You said: ${event.message.body ?? '(no text)'}` },
         });
         break;
       }
