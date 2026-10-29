@@ -202,7 +202,7 @@ app.post(
 
     switch (event.event) {
       case 'message.received':
-        // event.message, event.from, event.conversationId, ...
+        // event.message, event.contact.phoneNumber, event.conversationId, ...
         break;
       case 'subscription.message.received':
         // Same shape as message.received plus event.routing ('webhook')

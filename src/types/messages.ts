@@ -10,7 +10,11 @@ export type MessageType =
   | 'list_selection'
   | 'template'
   | 'unified'
-  | 'quick_reply';
+  | 'quick_reply'
+  | 'audio'
+  | 'video'
+  | 'document'
+  | 'reaction';
 
 export type MessageStatus = 'sent' | 'delivered' | 'read' | 'failed';
 
@@ -76,6 +80,31 @@ export interface UnifiedMessage {
 export interface QuickReplyMessage {
   text: string;
   quickReplyId: string;
+}
+
+/** Inbound voice note or audio, converted to MP3. */
+export interface AudioMessage {
+  /** Pre-signed URL, valid for about an hour from when the response was built. */
+  url: string | null;
+  mimeType: string | null;
+  transcription: string | null;
+}
+
+/** Inbound video or document. */
+export interface FileMessage {
+  /** Pre-signed URL, valid for about an hour. `null` until the file has downloaded. */
+  url: string | null;
+  mimeType: string | null;
+  /** The original filename, for documents. */
+  filename: string | null;
+  caption: string | null;
+}
+
+export interface ReactionMessage {
+  /** The Wassist ID of the message reacted to. */
+  messageId: UUID | null;
+  /** `null` when the reaction was removed. */
+  emoji: string | null;
 }
 
 // =============================================================================
@@ -150,9 +179,10 @@ export interface MessageReferral {
 // =============================================================================
 
 /**
- * A single message in a conversation. Exactly one of `text`, `image`,
- * `cta`, `listSelection`, `template`, `unified`, or `quickReply` will
- * be populated based on `type`.
+ * A single message in a conversation. One of `text`, `image`, `cta`,
+ * `listSelection`, `template`, `unified`, `quickReply`, `audio`, `file`,
+ * or `reaction` is populated based on `type`. Video and document messages
+ * also carry their caption in `text`.
  */
 export interface Message {
   id: UUID;
@@ -169,6 +199,9 @@ export interface Message {
   template: TemplateMessage | null;
   unified: UnifiedMessage | null;
   quickReply: QuickReplyMessage | null;
+  audio?: AudioMessage | null;
+  file?: FileMessage | null;
+  reaction?: ReactionMessage | null;
 
   /**
    * Tool executions the agent ran while producing this message. Empty
@@ -204,6 +237,11 @@ export interface SendMessageTemplateInput {
   variables?: {
     body?: string[] | Record<string, string>;
     header?: string[] | Record<string, string>;
+    /**
+     * One value per template button, in order. Only needed when the
+     * template has a dynamic button (a URL variable or a flow); values for
+     * static buttons are ignored.
+     */
     buttons?: string[];
   };
 }
@@ -247,6 +285,13 @@ export interface SendUnifiedMessageInput {
   buttons?: SendUnifiedMessageButtonInput[];
 }
 
+export interface SendReactionInput {
+  /** The Wassist ID of the message to react to. */
+  messageId: UUID;
+  /** Omit, or pass `null` or `''`, to remove the reaction. */
+  emoji?: string | null;
+}
+
 /**
  * Discriminated union input for `POST /conversations/{id}/messages/`.
  *
@@ -256,7 +301,8 @@ export type SendMessageInput =
   | { type: 'text'; text: SendMessageTextInput }
   | { type: 'template'; template: SendMessageTemplateInput }
   | { type: 'cta'; cta: SendMessageCtaInput }
-  | { type: 'unified'; unified: SendUnifiedMessageInput };
+  | { type: 'unified'; unified: SendUnifiedMessageInput }
+  | { type: 'reaction'; reaction: SendReactionInput };
 
 /** Input for `POST /conversations/{id}/prompt/`. */
 export interface PromptAgentInput {
