@@ -47,6 +47,13 @@ export interface MessageReceivedMedia {
   mimeType: string;
   /** The original filename, for documents; `null` otherwise. */
   filename: string | null;
+  /**
+   * Audio only: the Whisper transcript, `"[unintelligible audio]"` when
+   * nothing could be heard, or `null` if transcription failed.
+   */
+  transcription?: string | null;
+  /** Audio only: `true` for a recorded voice note, `false` for an uploaded audio file. */
+  voice?: boolean;
 }
 
 export interface MessageReceivedMessage {
