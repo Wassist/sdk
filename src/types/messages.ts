@@ -298,10 +298,20 @@ export interface SendReactionInput {
  * Set `type` and populate the corresponding sibling field.
  */
 export type SendMessageInput =
-  | { type: 'text'; text: SendMessageTextInput }
+  | {
+      type: 'text';
+      text: SendMessageTextInput;
+      /** The Wassist ID of the message to quote, such as `message.id` from a webhook event. */
+      replyTo?: UUID;
+    }
   | { type: 'template'; template: SendMessageTemplateInput }
   | { type: 'cta'; cta: SendMessageCtaInput }
-  | { type: 'unified'; unified: SendUnifiedMessageInput }
+  | {
+      type: 'unified';
+      unified: SendUnifiedMessageInput;
+      /** The Wassist ID of the message to quote, such as `message.id` from a webhook event. */
+      replyTo?: UUID;
+    }
   | { type: 'reaction'; reaction: SendReactionInput };
 
 /** Input for `POST /conversations/{id}/prompt/`. */

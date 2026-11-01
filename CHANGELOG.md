@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `Agent.reasoningEffort` and `UpdateAgentInput.reasoningEffort` (`'none' | 'low' | 'medium' | 'high' | 'xhigh'`, or `null` for the model's default), plus the `ReasoningEffort` type.
+- `replyTo` on `text` and `unified` sends in `conversations.messages.send`: pass a message's Wassist ID (such as `event.message.id`) to send a quoted reply.
 
 ## 0.3.0
 

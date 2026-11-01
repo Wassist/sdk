@@ -54,6 +54,15 @@ export class MessagesResource {
    * });
    * ```
    *
+   * @example Quoted reply to a received message
+   * ```ts
+   * await wassist.conversations.messages.send(event.conversationId, {
+   *   type: 'text',
+   *   text: { body: 'Yes, that one ships tomorrow' },
+   *   replyTo: event.message.id,
+   * });
+   * ```
+   *
    * @example Approved template
    * ```ts
    * await wassist.conversations.messages.send(conv.id, {
