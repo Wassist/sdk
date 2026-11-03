@@ -29,6 +29,11 @@ export interface PhoneNumber {
     id: UUID;
     name: string;
     icebreakers: string[];
+    /**
+     * Sandbox numbers only: the organisation the agent belongs to. Your
+     * sandbox chat can be connected to an agent in any of your organisations.
+     */
+    organization?: PhoneNumberTargetOrganization;
   } | null;
   /**
    * How inbound messages on this number are handled by default.
@@ -43,9 +48,22 @@ export interface PhoneNumber {
     id: UUID;
     name: string;
     url: string;
+    /** Sandbox numbers only: the organisation the webhook belongs to. */
+    organization?: PhoneNumberTargetOrganization;
   } | null;
   /** `true` for shared sandbox numbers (no WhatsApp Business Account). */
   isSandbox: boolean;
+  /**
+   * Sandbox numbers only: your live `wassist listen` session, which receives
+   * every message you send to the sandbox. `null` when none is running.
+   */
+  sandboxListener?: { expiresAt: string } | null;
+}
+
+/** The organisation a sandbox routing target belongs to. */
+export interface PhoneNumberTargetOrganization {
+  id: UUID;
+  name: string;
 }
 
 /**
