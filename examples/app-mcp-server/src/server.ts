@@ -39,7 +39,7 @@ function buildServer(): McpServer {
       // Throws unless Wassist signed it for this app, recently.
       const ctx = wassist.verifyContextToken(extra._meta);
 
-      // A WhatsApp conversation, or a dashboard simulation while testing.
+      // A WhatsApp conversation, a dashboard simulation while testing, or an MCP client.
       const channel = await wassist.resolveChannel(ctx);
       let name = 'The tester';
       let contactId: string | undefined;

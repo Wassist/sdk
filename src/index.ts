@@ -36,6 +36,7 @@ export {
   WassistApp,
   WhatsAppChannel,
   WebBuilderChannel,
+  McpChannel,
   WASSIST_META_PREFIX,
   CONTEXT_TOKEN_META_KEY,
   type WassistAppConfig,

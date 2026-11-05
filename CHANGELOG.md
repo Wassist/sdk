@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- **Apps**: `resolveChannel` returns an `McpChannel` when the agent is being used through its MCP server (from ChatGPT, Claude or another MCP client). It has no conversation or contact; `shopifyCustomer` is the Shopify customer account the user logged in with, or `null` on servers without a login. `WassistChannel` now includes it, so a `channel.type` check that treats anything other than `web_builder` as WhatsApp needs an `mcp` case.
+- `SessionChannel` has a matching `{ type: 'mcp', shopifyCustomer }` variant.
 - `Agent.reasoningEffort` and `UpdateAgentInput.reasoningEffort` (`'none' | 'low' | 'medium' | 'high' | 'xhigh'`, or `null` for the model's default), plus the `ReasoningEffort` type.
 - `replyTo` on `text` and `unified` sends in `conversations.messages.send`: pass a message's Wassist ID (such as `event.message.id`) to send a quoted reply.
 

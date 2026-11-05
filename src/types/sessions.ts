@@ -1,4 +1,5 @@
 import type { ISODateTime, UUID } from './common';
+import type { ConversationShopifyCustomer } from './conversations';
 
 /** Where a session's agent is talking. */
 export type SessionChannel =
@@ -12,6 +13,12 @@ export type SessionChannel =
       /** A test chat in the Wassist dashboard. */
       type: 'web_builder';
       simulationId: UUID;
+    }
+  | {
+      /** An MCP client (such as ChatGPT or Claude) connected to the agent's MCP server. */
+      type: 'mcp';
+      /** The Shopify customer account they logged in with; `null` when the server doesn't ask customers to log in. */
+      shopifyCustomer: ConversationShopifyCustomer | null;
     };
 
 /** One run of an agent with one person. */

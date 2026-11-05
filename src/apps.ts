@@ -5,7 +5,7 @@
  * - {@link WassistApp.verifyContextToken}: check the signed context Wassist
  *   puts in every `tools/call`'s `_meta`, and read the ids from it.
  * - {@link WassistApp.resolveChannel}: find out where the agent is talking
- *   (a WhatsApp conversation or a dashboard simulation).
+ *   (a WhatsApp conversation, a dashboard simulation or an MCP client).
  * - {@link WassistApp.client}: the full Wassist API, acting for one of the
  *   organisations that installed you.
  * - {@link WassistApp.verifySetupRedirect}: check the signed redirect to
@@ -32,7 +32,7 @@
 import { Wassist } from './client';
 import { WassistSignatureVerificationError } from './errors';
 import type { FetchLike } from './http';
-import type { Conversation } from './types/conversations';
+import type { Conversation, ConversationShopifyCustomer } from './types/conversations';
 import type { Message } from './types/messages';
 import type { Simulation, SimulationMessage } from './types/sessions';
 import { webhooks } from './webhooks';
@@ -137,7 +137,23 @@ export class WebBuilderChannel {
   }
 }
 
-export type WassistChannel = WhatsAppChannel | WebBuilderChannel;
+/**
+ * The agent is talking to someone through an MCP client (such as ChatGPT or
+ * Claude) connected to the agent's MCP server. There's no conversation or
+ * contact: on servers where customers log in, `shopifyCustomer` says who
+ * they are.
+ */
+export class McpChannel {
+  readonly type = 'mcp' as const;
+
+  /** @internal */
+  constructor(
+    readonly sessionId: string,
+    readonly shopifyCustomer: ConversationShopifyCustomer | null
+  ) {}
+}
+
+export type WassistChannel = WhatsAppChannel | WebBuilderChannel | McpChannel;
 
 export class WassistApp {
   private readonly clientId: string;
@@ -238,7 +254,8 @@ export class WassistApp {
   /**
    * Where the agent behind a tool call is talking, mirroring Wassist's own
    * channels: a {@link WhatsAppChannel} for a conversation with a contact,
-   * or a {@link WebBuilderChannel} when it's being tested in the dashboard.
+   * a {@link WebBuilderChannel} when it's being tested in the dashboard, or
+   * an {@link McpChannel} when an MCP client is using the agent's MCP server.
    *
    * @param context The verified context from {@link verifyContextToken}, or a
    *   session id together with the installation it belongs to.
@@ -254,6 +271,9 @@ export class WassistApp {
     }
     if (channel?.type === 'web_builder') {
       return new WebBuilderChannel(client, session.id, channel.simulationId);
+    }
+    if (channel?.type === 'mcp') {
+      return new McpChannel(session.id, channel.shopifyCustomer);
     }
     throw new Error(`Session ${session.id} isn't attached to a conversation or simulation.`);
   }
